@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SAMS - Student Attendance Management System</title>
+  <style>
+    :root{--accent:#2b6cb0;--muted:#666}
+    body{font-family:Inter,system-ui,Segoe UI,Helvetica,Arial;margin:0;background:#f5f7fb}
+    .container{max-width:1100px;margin:36px auto;background:#fff;border-radius:12px;box-shadow:0 6px 24px rgba(20,20,40,0.08);overflow:hidden}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid #eef2f7}
+    h1{font-size:18px;margin:0;color:var(--accent)}
+    main{display:flex;gap:24px;padding:20px}
+    nav{width:260px;border-right:1px solid #eef2f7;padding-right:18px}
+    .card{background:#fff;padding:12px;border-radius:8px}
+    .nav-btn{display:block;width:100%;padding:10px;border-radius:8px;border:0;background:transparent;text-align:left;margin-bottom:6px;cursor:pointer}
+    .nav-btn.active{background:linear-gradient(90deg,#e6f2ff, #f7fbff)}
+    section{flex:1}
+    .hidden{display:none}
+    label{display:block;margin-top:8px;font-size:13px;color:var(--muted)}
+    input[type=text], input[type=password], select, input[type=date]{width:100%;padding:10px;margin-top:6px;border-radius:6px;border:1px solid #d7e1ef}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:8px;border-bottom:1px solid #f0f4f9;text-align:left}
+    .btn{padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+    .btn.primary{background:var(--accent);color:#fff}
+    .btn.ghost{background:transparent;border:1px solid #e6eef8}
+    .flex{display:flex;gap:8px;align-items:center}
+    .topbar{display:flex;justify-content:space-between;align-items:center}
+    .small{font-size:13px;color:var(--muted)}
+    footer{padding:12px 24px;border-top:1px solid #eef2f7;text-align:center;font-size:13px;color:var(--muted)}
+    .danger{background:#ffecec;color:#9b1c1c}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid #e6eef8}
+    @media(max-width:900px){main{flex-direction:column}nav{width:100%;order:2}section{order:1}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Student Attendance Management System — SAMS</h1>
+      <div class="small">Prototype — data stored in browser <span class="pill">localStorage</span></div>
+    </header>
+
+    <main>
+      <nav>
+        <div class="card">
+          <button class="nav-btn active" data-view="login">Login</button>
+          <button class="nav-btn" data-view="students">Students</button>
+          <button class="nav-btn" data-view="attendance">Mark Attendance</button>
+          <button class="nav-btn" data-view="reports">Reports</button>
+          <button class="nav-btn" data-view="export">Export</button>
+        </div>
+      </nav>
+
+      <section>
+        <!-- LOGIN -->
+        <div id="login" class="card view">
+          <h3>Teacher Login</h3>
+          <p class="small">Sample teachers: <strong>teacher1/pass123</strong>, <strong>teacher2/pass234</strong>, <strong>teacher3/pass345</strong></p>
+          <label>Username</label>
+          <input id="username" type="text" autocomplete="username" />
+          <label>Password</label>
+          <input id="password" type="password" autocomplete="current-password" />
+          <div style="margin-top:12px" class="flex">
+            <button id="loginBtn" class="btn primary">Login</button>
+            <button id="logoutBtn" class="btn ghost hidden">Logout</button>
+            <div id="loginMsg" class="small" style="margin-left:10px"></div>
+          </div>
+        </div>
+
+        <!-- STUDENTS -->
+        <div id="students" class="card view hidden">
+          <div class="topbar">
+            <h3>Student List</h3>
+            <div class="flex">
+              <input id="studentSearch" placeholder="Search by name or ID" />
+              <button id="addStudentBtn" class="btn primary">Add Student</button>
+            </div>
+          </div>
+
+          <div id="studentForm" class="hidden" style="margin-top:12px">
+            <label>Batch (e.g., 23)</label>
+            <input id="stuBatch" type="text" placeholder="23" />
+            <label>Roll Number (e.g., 123)</label>
+            <input id="stuRoll" type="text" placeholder="123" />
+            <label>Full name</label>
+            <input id="stuName" type="text" placeholder="John Doe" />
+            <div style="margin-top:10px" class="flex">
+              <button id="saveStu" class="btn primary">Save</button>
+              <button id="cancelStu" class="btn ghost">Cancel</button>
+            </div>
+            <div id="stuMsg" class="small" style="margin-top:8px"></div>
+          </div>
+
+          <table id="studentsTable">
+            <thead><tr><th>ID</th><th>Name</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <!-- ATTENDANCE -->
+        <div id="attendance" class="card view hidden">
+          <h3>Mark Attendance</h3>
+          <div class="flex" style="align-items:center;margin-top:8px">
+            <label style="margin:0">Batch</label>
+            <select id="batchSelect"></select>
+            <label style="margin:0">Date</label>
+            <input id="attDate" type="date" />
+            <button id="loadClass" class="btn primary">Load</button>
+          </div>
+
+          <table id="attendanceTable">
+            <thead><tr><th>ID</th><th>Name</th><th>Status</th></tr></thead>
+            <tbody></tbody>
+          </table>
+
+          <div style="margin-top:10px" class="flex">
+            <button id="saveAttendance" class="btn primary">Save Attendance</button>
+            <button id="clearAttendance" class="btn ghost">Clear for Date</button>
+            <div id="attMsg" class="small" style="margin-left:10px"></div>
+          </div>
+        </div>
+
+        <!-- REPORTS -->
+        <div id="reports" class="card view hidden">
+          <h3>Reports</h3>
+          <label>Batch (required)</label>
+          <select id="reportBatch"></select>
+          <label>Type</label>
+          <select id="reportType"><option value="daily">Daily</option><option value="monthly">Monthly</option></select>
+          <label>Date</label>
+          <input id="reportDate" type="date" />
+          <div style="margin-top:8px" class="flex">
+            <button id="generateReport" class="btn primary">Generate</button>
+            <button id="printReport" class="btn ghost">Print / Save as PDF</button>
+          </div>
+
+          <div style="margin-top:12px">
+            <label style="font-weight:bold">Individual Student Report / Download</label>
+            <select id="individualStudentSelect" style="margin-top:6px"></select>
+            <div style="margin-top:8px" class="flex">
+              <button id="downloadIndividualCSV" class="btn primary">Download Student Report (CSV)</button>
+            </div>
+          </div>
+
+          <div id="reportView" style="margin-top:12px"></div>
+        </div>
+
+        <!-- EXPORT -->
+        <div id="export" class="card view hidden">
+          <h3>Export Data</h3>
+          <div class="flex" style="margin-top:8px">
+            <button id="exportCSVAll" class="btn primary">Export All Attendance (CSV)</button>
+            <button id="exportStudentsCSV" class="btn ghost">Export Students (CSV)</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>Prototype — data persists in your browser. Next step: server/backend & real auth.</footer>
+  </div>
+
+<script>
+const STORAGE_KEY = 'sams_data_v6';
+const DEFAULT_TEACHERS = [
+  {user:'teacher1', pass:'pass123'},
+  {user:'teacher2', pass:'pass234'},
+  {user:'teacher3', pass:'pass345'}
+];
+
+function loadData(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(!raw){
+    const init = {students:[], attendance:{}, teachers:DEFAULT_TEACHERS};
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+    return init;
+  }
+  try{ const parsed = JSON.parse(raw); if(!parsed.teachers) parsed.teachers = DEFAULT_TEACHERS; return parsed; }catch(e){ localStorage.removeItem(STORAGE_KEY); return loadData(); }
+}
+function saveData(d){ localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+let DATA = loadData();
+let CURRENT_USER = null;
+let editStudentId = null;
+
+function getBatches(){
+  const set = new Set(DATA.students.map(s=>s.batch));
+  for(let i=20;i<=25;i++) set.add(String(i));
+  return Array.from(set).sort();
+}
+
+function refreshBatchDropdown(id){
+  const sel = document.getElementById(id);
+  sel.innerHTML = '';
+  const empty = document.createElement('option'); empty.value=''; empty.textContent='-- select batch --'; sel.appendChild(empty);
+  getBatches().forEach(b=>{ const opt = document.createElement('option'); opt.value = b; opt.textContent = b; sel.appendChild(opt); });
+}
+
+function toCSV(rows){return rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');}
+
+// Navigation
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const view = b.dataset.view;
+  document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+  document.getElementById(view).classList.remove('hidden');
+  if(view==='attendance') refreshBatchDropdown('batchSelect');
+  if(view==='reports') refreshBatchDropdown('reportBatch');
+}));
+
+// default dates
+const today = new Date().toISOString().slice(0,10);
+document.getElementById('attDate').value = today;
+document.getElementById('reportDate').value = today;
+
+// Login
+document.getElementById('loginBtn').addEventListener('click',()=>{
+  const user = document.getElementById('username').value.trim();
+  const pass = document.getElementById('password').value;
+  const msg = document.getElementById('loginMsg');
+  const found = DATA.teachers.find(t=>t.user===user && t.pass===pass);
+  if(found){ CURRENT_USER = user; msg.textContent = 'Logged in as ' + user; document.getElementById('logoutBtn').classList.remove('hidden'); document.getElementById('loginBtn').classList.add('hidden'); renderStudentsTable(); refreshBatchDropdown('batchSelect'); refreshBatchDropdown('reportBatch'); updateIndividualSelect(); }
+  else { msg.textContent = 'Invalid credentials'; }
+});
+
+document.getElementById('logoutBtn').addEventListener('click',()=>{ CURRENT_USER = null; document.getElementById('loginMsg').textContent = 'Logged out'; document.getElementById('logoutBtn').classList.add('hidden'); document.getElementById('loginBtn').classList.remove('hidden'); });
+
+// Students
+const studentsTbody = document.querySelector('#studentsTable tbody');
+function renderStudentsTable(filter=''){
+  studentsTbody.innerHTML = '';
+  DATA.students.filter(s => (s.id + s.name).toLowerCase().includes(filter.toLowerCase())).forEach(s=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${s.id}</td><td>${s.name}</td><td><div class='flex'><button class='btn ghost edit' data-id='${s.id}'>Edit</button><button class='btn danger del' data-id='${s.id}'>Delete</button></div></td>`;
+    studentsTbody.appendChild(tr);
+  });
+}
+
+document.getElementById('studentSearch').addEventListener('input',e=>renderStudentsTable(e.target.value));
+
+document.getElementById('addStudentBtn').addEventListener('click',()=>{ document.getElementById('studentForm').classList.remove('hidden'); editStudentId=null; document.getElementById('stuBatch').value=''; document.getElementById('stuRoll').value=''; document.getElementById('stuName').value=''; document.getElementById('stuMsg').textContent=''; });
+
+document.getElementById('cancelStu').addEventListener('click',()=>document.getElementById('studentForm').classList.add('hidden'));
+
+document.getElementById('saveStu').addEventListener('click',()=>{
+  const batch = document.getElementById('stuBatch').value.trim();
+  const roll = document.getElementById('stuRoll').value.trim();
+  const name = document.getElementById('stuName').value.trim();
+  const msg = document.getElementById('stuMsg'); msg.textContent = '';
+  if(!batch || !roll || !name){ msg.textContent = 'Fill all fields'; return; }
+  const b = String(batch);
+  const r = String(roll).replace(/^0+/, '') || '0';
+  const id = b + 'SW' + r;
+  if(editStudentId){ const idx = DATA.students.findIndex(s=>s.id===editStudentId); if(idx>=0){ DATA.students[idx] = {id, name, batch: b, roll: r}; msg.textContent = 'Updated'; } editStudentId = null; }
+  else{ if(DATA.students.find(s=>s.id===id)){ msg.textContent = 'Duplicate ID'; return; } DATA.students.push({id, name, batch: b, roll: r}); msg.textContent = 'Saved'; }
+  saveData(DATA); renderStudentsTable(); document.getElementById('studentForm').classList.add('hidden'); refreshBatchDropdown('batchSelect'); refreshBatchDropdown('reportBatch'); updateIndividualSelect();
+});
+
+studentsTbody.addEventListener('click',e=>{
+  if(e.target.classList.contains('edit')){
+    const id = e.target.dataset.id; const s = DATA.students.find(x=>x.id===id);
+    if(s){ editStudentId = id; document.getElementById('studentForm').classList.remove('hidden'); document.getElementById('stuBatch').value = s.batch; document.getElementById('stuRoll').value = s.roll; document.getElementById('stuName').value = s.name; }
+  } else if(e.target.classList.contains('del')){
+    const id = e.target.dataset.id; if(confirm('Delete '+id+'?')){ DATA.students = DATA.students.filter(s=>s.id!==id); saveData(DATA); renderStudentsTable(); refreshBatchDropdown('batchSelect'); refreshBatchDropdown('reportBatch'); updateIndividualSelect(); }
+  }
+});
+
+renderStudentsTable();
+
+// Attendance
+function loadAttendanceForBatch(batch, date){
+  const tbody = document.querySelector('#attendanceTable tbody'); tbody.innerHTML = '';
+  const attForDate = DATA.attendance[date] || {};
+  const students = DATA.students.filter(s=>s.batch === batch);
+  students.forEach(s=>{
+    const tr = document.createElement('tr');
+    const status = attForDate[s.id] || 'Absent';
+    tr.innerHTML = `<td>${s.id}</td><td>${s.name}</td><td><select data-id='${s.id}' class='statusSelect'><option value='Present' ${status==='Present'?'selected':''}>Present</option><option value='Absent' ${status==='Absent'?'selected':''}>Absent</option></select></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById('loadClass').addEventListener('click',()=>{
+  const batch = document.getElementById('batchSelect').value; const date = document.getElementById('attDate').value;
+  if(!batch || !date){ alert('Select batch and date'); return; }
+  loadAttendanceForBatch(batch, date);
+});
+
+document.getElementById('saveAttendance').addEventListener('click',()=>{
+  const date = document.getElementById('attDate').value; if(!date){ alert('Pick a date'); return; }
+  const rows = document.querySelectorAll('#attendanceTable tbody select.statusSelect'); const rec = Object.assign({}, DATA.attendance[date] || {});
+  rows.forEach(s=> rec[s.dataset.id] = s.value ); DATA.attendance[date] = rec; saveData(DATA); document.getElementById('attMsg').textContent = 'Saved for ' + date;
+});
+
+document.getElementById('clearAttendance').addEventListener('click',()=>{
+  const date = document.getElementById('attDate').value; if(!date){ alert('Pick a date'); return; }
+  if(confirm('Clear attendance for '+date+'?')){ delete DATA.attendance[date]; saveData(DATA); document.querySelector('#attendanceTable tbody').innerHTML = ''; document.getElementById('attMsg').textContent = 'Cleared'; }
+});
+
+// Reports
+function updateIndividualSelect(){ const sel = document.getElementById('individualStudentSelect'); sel.innerHTML = ''; const empty = document.createElement('option'); empty.value=''; empty.textContent='-- select student --'; sel.appendChild(empty); DATA.students.forEach(s=>{ const opt = document.createElement('option'); opt.value = s.id; opt.textContent = `${s.id} — ${s.name}`; sel.appendChild(opt); }); }
+
+function studentAttendanceCSV(studentId){ const student = DATA.students.find(s=>s.id===studentId); if(!student) return null; const rows = [['date','batch','studentId','studentName','status']]; Object.keys(DATA.attendance).sort().forEach(d=>{ const rec = DATA.attendance[d]; if(rec && Object.prototype.hasOwnProperty.call(rec, studentId)){ rows.push([d, student.batch || '', studentId, student.name, rec[studentId]]); } }); return toCSV(rows); }
+
+document.getElementById('downloadIndividualCSV').addEventListener('click',()=>{ const sid = document.getElementById('individualStudentSelect').value; if(!sid){ alert('Select a student'); return; } const csv = studentAttendanceCSV(sid); if(!csv){ alert('No attendance records for this student'); return; } const student = DATA.students.find(s=>s.id===sid); const filename = `attendance_${sid}_${student.name.replace(/\s+/g,'_')}.csv`; const blob = new Blob([csv], {type:'text/csv'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url); });
+
+// Generate batch-specific reports
+document.getElementById('generateReport').addEventListener('click',()=>{
+  const batch = document.getElementById('reportBatch').value; const type = document.getElementById('reportType').value; const date = document.getElementById('reportDate').value; const view = document.getElementById('reportView'); view.innerHTML = '';
+  if(!batch){ alert('Please select a batch before generating the report.'); return; }
+  const students = DATA.students.filter(s=>s.batch === batch);
+  if(type === 'daily'){
+    if(!date){ alert('Pick a date'); return; }
+    const rec = DATA.attendance[date] || {};
+    let html = `<h4>Daily Report — Batch ${batch} — ${date}</h4><table><thead><tr><th>ID</th><th>Name</th><th>Status</th></tr></thead><tbody>`;
+    students.forEach(s=>{ html += `<tr><td>${s.id}</td><td>${s.name}</td><td>${rec[s.id]||'Absent'}</td></tr>`; });
+    html += '</tbody></table>';
+    view.innerHTML = html;
+  } else {
+    // monthly
+    if(!date){ alert('Pick a date'); return; }
+    const monthKey = new Date(date).toISOString().slice(0,7);
+    const dates = Object.keys(DATA.attendance).filter(k=>k.startsWith(monthKey)).sort();
+    let html = `<h4>Monthly Report — Batch ${batch} — ${monthKey}</h4>`;
+    if(dates.length===0) html += '<p class="small">No attendance recorded for this month</p>';
+    html += `<table><thead><tr><th>ID</th><th>Name</th><th>Days Present</th><th>Days Recorded</th></tr></thead><tbody>`;
+    students.forEach(s=>{ let present = 0; dates.forEach(d=>{ if(DATA.attendance[d] && DATA.attendance[d][s.id] === 'Present') present++; }); html += `<tr><td>${s.id}</td><td>${s.name}</td><td>${present}</td><td>${dates.length}</td></tr>`; });
+    html += '</tbody></table>';
+    view.innerHTML = html;
+  }
+});
+
+// Print report
+document.getElementById('printReport').addEventListener('click',()=>{
+  const content = document.getElementById('reportView').innerHTML; if(!content){ alert('Generate a report first'); return; }
+  const w = window.open('','_blank'); w.document.write(`<html><head><title>Report</title><style>body{font-family:Arial;padding:20px}table{width:100%;border-collapse:collapse}th,td{padding:8px;border:1px solid #ccc}</style></head><body>${content}</body></html>`); w.document.close(); w.focus(); w.print();
+});
+
+// Exports
+document.getElementById('exportCSVAll').addEventListener('click',()=>{
+  const rows = [['date','batch','studentId','studentName','status']]; Object.keys(DATA.attendance).sort().forEach(date=>{ const rec = DATA.attendance[date]; Object.keys(rec).forEach(sid=>{ const s = DATA.students.find(x=>x.id===sid) || {name:'', batch:''}; rows.push([date, s.batch||'', sid, s.name, rec[sid]]); }); }); const csv = toCSV(rows); const blob = new Blob([csv], {type:'text/csv'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'sams_attendance_all.csv'; a.click(); URL.revokeObjectURL(url);
+});
+
+document.getElementById('exportStudentsCSV').addEventListener('click',()=>{ const rows = [['studentId','batch','name']]; DATA.students.forEach(s=> rows.push([s.id, s.batch||'', s.name])); const csv = toCSV(rows); const blob = new Blob([csv], {type:'text/csv'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'sams_students.csv'; a.click(); URL.revokeObjectURL(url); });
+
+// Keep selects in sync
+const obs = new MutationObserver(()=>{ if(!document.getElementById('attendance').classList.contains('hidden')) refreshBatchDropdown('batchSelect'); if(!document.getElementById('reports').classList.contains('hidden')) refreshBatchDropdown('reportBatch'); updateIndividualSelect(); }); obs.observe(document.getElementById('studentsTable'), {childList:true, subtree:true});
+
+// initial
+refreshBatchDropdown('batchSelect'); refreshBatchDropdown('reportBatch'); updateIndividualSelect();
+
+</script>
+</body>
+</html>
